@@ -9,7 +9,9 @@
     "start": "node dist/server.js",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "db:migrate": "tsx src/database/migrate.ts",
+    "db:migrate:test": "tsx src/database/migrate.ts --test"
   },
   "keywords": [],
   "author": "",
