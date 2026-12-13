@@ -1,0 +1,21 @@
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: eventra
+      POSTGRES_PASSWORD: eventra_local_password
+      POSTGRES_DB: eventra
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - eventra_pgdata:/var/lib/postgresql/data
+      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U eventra -d eventra"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  eventra_pgdata:
