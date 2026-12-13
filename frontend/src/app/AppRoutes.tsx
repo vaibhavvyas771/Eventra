@@ -5,6 +5,7 @@ import {
 } from "react-router";
 
 import { AuthPage } from "../features/auth/AuthPage";
+import { EventsPage } from "../features/events/EventsPage";
 
 import {
     ProtectedRoute,
@@ -48,15 +49,7 @@ export function AppRoutes() {
 
             <Route element={<ProtectedRoute />}>
                 <Route element={<AppLayout />}>
-                    <Route
-                        index
-                        element={
-                            <FeaturePage
-                                title="Upcoming events"
-                                description="Event discovery will appear here."
-                            />
-                        }
-                    />
+                    <Route index element={<EventsPage />} />
 
                     <Route
                         path="my-bookings"

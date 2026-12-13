@@ -24,7 +24,7 @@ import {
     logout
 } from "../features/auth/session";
 
-import { authApi } from "../lib/api";
+import { authApi, eventsApi } from "../lib/api";
 
 function loginResponse(
     role: "user" | "admin" = "user"
@@ -57,7 +57,12 @@ function establish(role: "user" | "admin") {
     completeLogin(beginLogin(), loginResponse(role));
 }
 
-beforeEach(logout);
+beforeEach(() => {
+    logout();
+
+    vi.spyOn(eventsApi, "list")
+        .mockResolvedValue([]);
+});
 
 afterEach(() => {
     vi.restoreAllMocks();
