@@ -11,8 +11,17 @@ import {
     createEventRouter
 } from "./modules/events/event.routes.js";
 
-import { validateSecret } from "./modules/auth/token.js";
-import { errorHandler } from "./middleware/error-handler.js";
+import {
+    createBookingRouter
+} from "./modules/bookings/booking.routes.js";
+
+import {
+    validateSecret
+} from "./modules/auth/token.js";
+
+import {
+    errorHandler
+} from "./middleware/error-handler.js";
 
 export function createApp(
     pool?: Pool,
@@ -45,6 +54,11 @@ export function createApp(
         app.use(
             "/api/auth",
             createAuthRouter(pool, jwtSecret!)
+        );
+
+        app.use(
+            "/api",
+            createBookingRouter(pool, jwtSecret!)
         );
 
         app.use(
