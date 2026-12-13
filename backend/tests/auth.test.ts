@@ -21,7 +21,7 @@ const credentials = {
     password: "A secure test password"
 };
 
-const app = createApp(testPool, secret);
+let app: ReturnType<typeof createApp>;
 
 async function cleanup() {
     await testPool.query(
@@ -30,7 +30,14 @@ async function cleanup() {
     );
 }
 
-beforeEach(cleanup);
+beforeEach(async () => {
+    app = createApp(testPool, secret);
+
+    await testPool.query(
+        "DELETE FROM users WHERE email = $1",
+        [credentials.email]
+    );
+});
 
 afterAll(async () => {
     try {
