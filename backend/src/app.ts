@@ -3,7 +3,14 @@ import cors from "cors";
 import helmet from "helmet";
 import type { Pool } from "pg";
 
-import { createAuthRouter } from "./modules/auth/auth.routes.js";
+import {
+    createAuthRouter
+} from "./modules/auth/auth.routes.js";
+
+import {
+    createEventRouter
+} from "./modules/events/event.routes.js";
+
 import { validateSecret } from "./modules/auth/token.js";
 import { errorHandler } from "./middleware/error-handler.js";
 
@@ -38,6 +45,11 @@ export function createApp(
         app.use(
             "/api/auth",
             createAuthRouter(pool, jwtSecret!)
+        );
+
+        app.use(
+            "/api/events",
+            createEventRouter(pool, jwtSecret!)
         );
     }
 
