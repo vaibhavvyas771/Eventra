@@ -1,8 +1,31 @@
+
 import type { Pool, PoolClient } from "pg";
 
 export async function withTransaction<T>(
-    _pool: Pool,
-    _operation: (client: PoolClient) => Promise<T>
+    pool: Pool,
+    operation: (client: PoolClient) => Promise<T>
 ): Promise<T> {
-    throw new Error("Transaction handling not implemented");
+    const client = await pool.connect();
+
+    let discardConnection = false;
+
+    try {
+        await client.query("BEGIN");
+
+        const result = await operation(client);
+
+        await client.query("COMMIT");
+
+        return result;
+    } catch (error) {
+        try {
+            await client.query("ROLLBACK");
+        } catch {
+            discardConnection = true;
+        }
+
+        throw error;
+    } finally {
+        client.release(discardConnection);
+    }
 }
