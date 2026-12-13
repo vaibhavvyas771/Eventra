@@ -10,7 +10,8 @@ import {
 import {
     act,
     render,
-    screen
+    screen,
+    within
 } from "@testing-library/react";
 
 import userEvent from "@testing-library/user-event";
@@ -101,7 +102,7 @@ describe("My bookings", () => {
 
         render(<BookingsPage />);
 
-        expect((await screen.findAllByText("Cancelled"))[0])
+        expect(await within(await screen.findByRole("article")).findByText("Cancelled"))
             .toBeInTheDocument();
 
         expect(screen.queryByRole("button", {
@@ -167,7 +168,7 @@ describe("My bookings", () => {
         expect(bookingsApi.cancel)
             .toHaveBeenCalledWith(101);
 
-        expect(await screen.findByText("Cancelled"))
+        expect(await within(await screen.findByRole("article")).findByText("Cancelled"))
             .toBeInTheDocument();
 
         expect(screen.getByText(

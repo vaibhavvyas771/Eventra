@@ -110,13 +110,16 @@ export function BookingsPage() {
         setVersion(value => value + 1);
     }
 
-    async function cancelBooking(booking: BookingHistory) {
+    async function cancelBooking(
+        booking: BookingHistory,
+        decisionTime: number
+    ) {
         if (
             inFlight.current ||
             !booking.canCancel ||
             booking.status !== "confirmed" ||
             booking.event.isDeleted ||
-            Date.now() >= Date.parse(booking.event.startsAt)
+            decisionTime >= Date.parse(booking.event.startsAt)
         ) {
             return;
         }
@@ -345,7 +348,7 @@ export function BookingsPage() {
                                                 type="button"
                                                 disabled={pendingId !== null}
                                                 onClick={() => {
-                                                    void cancelBooking(booking);
+                                                    void cancelBooking(booking, Date.now());
                                                 }}
                                                 className="rounded-xl border border-red-200 px-4 py-2.5 text-sm font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50"
                                             >
