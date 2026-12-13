@@ -11,7 +11,8 @@
     "test:coverage": "vitest run --coverage",
     "typecheck": "tsc --noEmit",
     "db:migrate": "tsx src/database/migrate.ts",
-    "db:migrate:test": "tsx src/database/migrate.ts --test"
+    "db:migrate:test": "tsx src/database/migrate.ts --test",
+    "db:seed:admin": "tsx src/database/seed-admin.ts"
   },
   "keywords": [],
   "author": "",
