@@ -1,0 +1,8 @@
+
+> eventra-backend@1.0.0 build
+> tsc
+
+
+> eventra-backend@1.0.0 typecheck
+> tsc --noEmit
+
