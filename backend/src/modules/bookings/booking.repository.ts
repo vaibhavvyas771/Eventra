@@ -79,16 +79,23 @@ export class BookingRepository {
     }
 
     async restoreSeats(
-        client: PoolClient,
-        eventId: number,
-        tickets: number
+    client: PoolClient,
+    eventId: number,
+    tickets: number
     ): Promise<void> {
-        await client.query(
+        const result = await client.query(
             `UPDATE events
-             SET seats_available = seats_available + $1
-             WHERE id = $2`,
+            SET seats_available = seats_available + $1
+            WHERE id = $2
+            AND seats_available <= total_seats - $1`,
             [tickets, eventId]
         );
+
+        if (result.rowCount !== 1) {
+            throw new Error(
+                "Inventory restoration invariant violated"
+            );
+        }
     }
 
     async create(
@@ -156,21 +163,30 @@ export class BookingRepository {
     }
 
     async markCancelled(
-        client: PoolClient,
-        bookingId: number,
-        cancelledAt: string
+    client: PoolClient,
+    bookingId: number,
+    cancelledAt: string
     ): Promise<BookingRow> {
-        const result = await client.query<BookingRow>(
-            `UPDATE bookings
-             SET status = 'cancelled',
-                 cancelled_at = $2
-             WHERE id = $1
-             RETURNING *`,
-            [bookingId, cancelledAt]
-        );
+            const result = await client.query<BookingRow>(
+                `UPDATE bookings
+                SET status = 'cancelled',
+                    cancelled_at = $2
+                WHERE id = $1
+                AND status = 'confirmed'
+                RETURNING *`,
+                [bookingId, cancelledAt]
+            );
 
-        return result.rows[0]!;
-    }
+            const booking = result.rows[0];
+
+            if (result.rowCount !== 1 || !booking) {
+                throw new Error(
+                    "Booking status transition invariant violated"
+                );
+            }
+
+            return booking;
+        }
 
     async findByUser(userId: number) {
         const result =

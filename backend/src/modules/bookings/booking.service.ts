@@ -12,6 +12,19 @@ import {
 import { AppError } from "../../shared/app-error.js";
 import { withTransaction } from "../../database/transaction.js";
 
+/**
+ * Inventory locking protocol:
+ *
+ * All operations modifying inventory or booking eligibility
+ * must lock the associated event row first.
+ *
+ * Operations requiring an existing booking lock must acquire
+ * it only after acquiring the event lock.
+ *
+ * Eligibility and inventory decisions use post-lock state.
+ * All mutations execute through the same transaction client.
+ */
+
 export class BookingService {
     constructor(
         private readonly pool: Pool,
@@ -123,6 +136,7 @@ export class BookingService {
                         "Booking not found."
                     );
                 }
+                
 
                 // Always lock the event before the booking.
                 const event = await this.events.lock(
@@ -150,6 +164,12 @@ export class BookingService {
                         404,
                         "BOOKING_NOT_FOUND",
                         "Booking not found."
+                    );
+                }
+
+                if (booking.event_id !== event.id) {
+                    throw new Error(
+                        "Booking event association invariant violated"
                     );
                 }
 
