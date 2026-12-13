@@ -101,7 +101,7 @@ describe("My bookings", () => {
 
         render(<BookingsPage />);
 
-        expect(await screen.findByText("Cancelled"))
+        expect((await screen.findAllByText("Cancelled"))[0])
             .toBeInTheDocument();
 
         expect(screen.queryByRole("button", {
